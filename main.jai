@@ -5,6 +5,11 @@ Map :: #import "Extensions/Hash_Map";
 
 using Map;
 
+BOW_Type :: enum {
+    HAM,
+    SPAM,
+};
+
 main :: () {
     ham: [..] string;
     spam: [..] string;
@@ -34,12 +39,9 @@ main :: () {
             continue;
         }
         to_lower_in_place(it);
-        type, ok := parse_token(*it);
-        if !ok {
-            print("Parsing failed: % % \n", it, type);
-            continue;
-        }
-        if type == "spam" {
+
+        type := get_type(*it);
+        if type == .SPAM {
             array_add(*spam, it);
             line_to_map(*swm, it);
 
@@ -82,5 +84,16 @@ line_to_map :: (mapy: *Map.Map(string, int), line: string) {
             Map.insert(mapy, tok, 1);
         }
     }
+}
 
+get_type :: (s: *string) -> BOW_Type {
+    type, ok := parse_token(s);
+    if !ok {
+        print("Parsing failed: % % \n", s, type);
+    }
+    if type == "ham" {
+        return BOW_Type.HAM;
+    } else {
+        return BOW_Type.SPAM;
+    }
 }
