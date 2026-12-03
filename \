@@ -1,0 +1,63 @@
+#import "Basic";
+#import "File";
+#import "String";
+Map :: #import "Extensions/Hash_Map";
+
+main :: () {
+    ham: [..] string;
+    spam: [..] string;
+
+    hwm: Map.Map(string, int); // Ham Words Map
+    swm: Map.Map(string, int); // Spam Words Map
+
+
+    defer array_reset(*ham);
+    defer array_reset(*spam);
+    defer Map.deinit(*hwm);
+    defer Map.deinit(*swm);
+
+    print("Naive Bayes\n");
+    file, ok := file_open("./coll/SMSSpamCollection");
+    if !ok {
+        print("[Error] in opening the file.\n");
+    }
+    defer file_close(*file);
+    dta, _ := read_entire_file(file);
+    lines := split(dta, "\n");
+
+    for lines {
+        if it == "" {
+            continue;
+        }
+        type, ok := parse_token(*it);
+        if !ok {
+            print("Parsing failed: % % \n", it, type);
+            continue;
+        }
+        if type == "spam" {
+            array_add(*spam, it);
+            for j: split(it, " ") {
+                found := Map.find(*swm, j);
+                if found != null {
+                    found.* += 1;
+                } else {
+                    Map.insert(*swm, j, 1);
+                }
+            }
+        } else {
+            array_add(*ham, it);
+            for j: split(it, " ") {
+                found := Map.find(*hwm, j);
+                if found != null {
+                    found.* += 1;
+                } else {
+                    Map.insert(*hwm, j, 1);
+                }
+            }
+        }
+    }
+    for it: swm {
+        print("% %\n", it.key, it.value);
+    }
+    print("Total Ham: % \n", ham.count);
+}
