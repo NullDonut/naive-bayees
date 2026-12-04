@@ -27,11 +27,15 @@ func main() {
 	addDirToBowl(hamDataSetFolder, hbow, &hinfo)
 	addDirToBowl(spamDataSetFolder, sbow, &sinfo)
 
-	// for tok := range bow {
-	// 	// fmt.Printf("%v -> %v\n", tok, bow[tok])
-	// }
-	fmt.Printf("Spam Count: %v \n", sinfo.TotalWordsCount)
-	fmt.Printf("Ham Count: %v \n", hinfo.TotalWordsCount)
+	for range sbow {
+		sinfo.UniqueWordsCount += 1
+	}
+	for range hbow {
+		hinfo.UniqueWordsCount += 1
+	}
+
+	fmt.Printf("Spam Count: %v -> \n", sinfo)
+	fmt.Printf("Ham Count: %v -> \n", hinfo)
 
 }
 
@@ -53,6 +57,7 @@ func addDirToBowl(dataSetFolder string, bow map[string]int, groupInfo *info) {
 		}
 
 		if !d.IsDir() {
+			groupInfo.FilesCount += 1
 			addFileToMap(path, bow, groupInfo)
 		}
 		return nil
