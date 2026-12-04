@@ -117,6 +117,10 @@ func AddFileToMap(filePath string, bow map[string]int, groupInfo *Info) {
 	}
 	for tok := range strings.FieldsSeq(string(data)) {
 		tok = strings.ToLower(tok)
+		tok = strings.Trim(tok, ".,!?;:\"'()[]{}<>")
+		if tok == "" {
+			continue
+		}
 		groupInfo.TotalWordsCount += 1
 		bow[tok] += 1
 	}

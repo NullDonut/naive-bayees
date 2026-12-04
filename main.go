@@ -17,15 +17,21 @@ func check(err error) {
 }
 
 func main() {
-	const TestFile string = "./enron1/ham/0001.1999-12-10.farmer.ham.txt"
 	var model trainer.ModelData
 
 	train := flag.Bool("train", false, "train and save the model")
+	inputFile := flag.String("file", "", "email file to classify")
+
 	flag.Parse()
 
 	if *train {
 		trainer.Train()
 		return
+	}
+
+	if *inputFile == "" {
+		flag.Usage()
+		os.Exit(1)
 	}
 	file, err := os.Open("./model.gob")
 	if err != nil {
@@ -33,6 +39,12 @@ func main() {
 		return
 	}
 	defer file.Close()
+	filei, erri := os.Open(*inputFile)
+	if erri != nil {
+		log.Printf("%s not found in current folder so exiting...\n", *inputFile)
+		return
+	}
+	defer filei.Close()
 
 	decoder := gob.NewDecoder(file)
 	if err := decoder.Decode(&model); err != nil {
@@ -48,13 +60,13 @@ func main() {
 	spam_score := math.Log(p_spam)
 	ham_score := math.Log(p_ham)
 	var allInfo trainer.Info
-	trainer.AddFileToMap(TestFile, testbow, &allInfo)
-	for tok := range testbow {
-		if spamProb[tok] != 0 {
-			spam_score += math.Log(spamProb[tok])
+	trainer.AddFileToMap(*inputFile, testbow, &allInfo)
+	for tok, count := range testbow {
+		if p, ok := spamProb[tok]; ok {
+			spam_score += float64(count) * math.Log(p)
 		}
-		if hamProb[tok] != 0 {
-			ham_score += math.Log(hamProb[tok])
+		if p, ok := hamProb[tok]; ok {
+			ham_score += float64(count) * math.Log(p)
 		}
 	}
 	log.Printf("Spam Score: %v \n", spam_score)
