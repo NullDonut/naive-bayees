@@ -3,9 +3,10 @@ package trainer
 import (
 	"fmt"
 	"io/fs"
-	// "log"
+	"log"
 	"maps"
 	// "math"
+	"encoding/gob"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,7 +14,7 @@ import (
 
 // const TestFile string = "../enron5/spam/0002.2001-05-25.SA_and_HP.spam.txt"
 
-type info struct {
+type Info struct {
 	TotalWordsCount int
 	FilesCount      int
 }
@@ -24,9 +25,9 @@ type ModelData struct {
 	Ham_prob  map[string]float64
 }
 
-func Train() ModelData {
-	var hinfo info
-	var sinfo info
+func Train() {
+	var hinfo Info
+	var sinfo Info
 
 	hbow := map[string]int{} // Bowl of Soup of Words :0
 	sbow := map[string]int{}
@@ -34,11 +35,12 @@ func Train() ModelData {
 
 	allBowUniqueCount := 0
 
-	hamDataSetFolder := "./enron1/ham/"
-	spamDataSetFolder := "./enron1/spam/"
-
-	addDirToBowl(hamDataSetFolder, hbow, &hinfo)
-	addDirToBowl(spamDataSetFolder, sbow, &sinfo)
+	AddDirToBowl("./enron1/ham/", hbow, &hinfo)
+	AddDirToBowl("./enron2/ham/", hbow, &hinfo)
+	AddDirToBowl("./enron5/ham/", hbow, &hinfo)
+	AddDirToBowl("./enron1/spam/", sbow, &sinfo)
+	AddDirToBowl("./enron2/spam/", sbow, &sinfo)
+	AddDirToBowl("./enron5/spam/", sbow, &sinfo)
 
 	maps.Copy(allbow, hbow)
 	maps.Copy(allbow, sbow)
@@ -60,7 +62,7 @@ func Train() ModelData {
 	hamProb := map[string]float64{}
 
 	for i := range allbow {
-		spam_count := sbow[i] + 1 //Smoothing so add 1 so no divide zero issue
+		spam_count := sbow[i] + 1 //Smoothing so Add 1 so no divide zero issue
 		spamProb[i] = float64(spam_count) / float64(sinfo.TotalWordsCount+allBowUniqueCount)
 		ham_count := hbow[i] + 1
 		hamProb[i] = float64(ham_count) / float64(hinfo.TotalWordsCount+allBowUniqueCount)
@@ -71,8 +73,8 @@ func Train() ModelData {
 	// testbow := map[string]int{}
 	// spam_score := math.Log(p_spam)
 	// ham_score := math.Log(p_ham)
-	// var infos info // Not needed added cause i nid as a parameter in addFileToMap
-	// addFileToMap(TestFile, testbow, &infos)
+	// var infos info // Not needed Added cause i nid as a parameter in AddFileToMap
+	// AddFileToMap(TestFile, testbow, &infos)
 	// for tok := range testbow {
 	// 	if spamProb[tok] != 0 {
 	// 		spam_score += math.Log(spamProb[tok])
@@ -95,11 +97,20 @@ func Train() ModelData {
 		P_spam:    p_spam,
 		P_ham:     p_ham,
 	}
+	fp, err := os.Create("./model.gob")
+	check(err)
+	check(gob.NewEncoder(fp).Encode(model))
+	check(fp.Close())
 
-	return model
 }
 
-func addFileToMap(filePath string, bow map[string]int, groupInfo *info) {
+func check(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func AddFileToMap(filePath string, bow map[string]int, groupInfo *Info) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
 		fmt.Printf("Error during reading: %v \n", err)
@@ -110,7 +121,7 @@ func addFileToMap(filePath string, bow map[string]int, groupInfo *info) {
 		bow[tok] += 1
 	}
 }
-func addDirToBowl(dataSetFolder string, bow map[string]int, groupInfo *info) {
+func AddDirToBowl(dataSetFolder string, bow map[string]int, groupInfo *Info) {
 	err := filepath.WalkDir(dataSetFolder, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -118,7 +129,7 @@ func addDirToBowl(dataSetFolder string, bow map[string]int, groupInfo *info) {
 
 		if !d.IsDir() {
 			groupInfo.FilesCount += 1
-			addFileToMap(path, bow, groupInfo)
+			AddFileToMap(path, bow, groupInfo)
 		}
 		return nil
 	})
