@@ -8,43 +8,52 @@ import (
 	"strings"
 )
 
-var totalCount = 0
+type info struct {
+	TotalWordsCount  int
+	UniqueWordsCount int
+	FilesCount       int
+}
 
 func main() {
+	var hinfo info
+	var sinfo info
+
 	hbow := map[string]int{} // Bowl of Soup of Words :0
 	sbow := map[string]int{}
 
 	hamDataSetFolder := "./enron1/ham/"
 	spamDataSetFolder := "./enron1/spam/"
 
-	addDirToBowl(hamDataSetFolder, hbow)
-	addDirToBowl(spamDataSetFolder, sbow)
+	addDirToBowl(hamDataSetFolder, hbow, &hinfo)
+	addDirToBowl(spamDataSetFolder, sbow, &sinfo)
 
 	// for tok := range bow {
 	// 	// fmt.Printf("%v -> %v\n", tok, bow[tok])
 	// }
-	fmt.Printf("Total Count: %v \n", totalCount)
+	fmt.Printf("Spam Count: %v \n", sinfo.TotalWordsCount)
+	fmt.Printf("Ham Count: %v \n", hinfo.TotalWordsCount)
 
 }
 
-func addFileToMap(filePath string, bow map[string]int) {
+func addFileToMap(filePath string, bow map[string]int, groupInfo *info) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
 		fmt.Printf("Error during reading: %v \n", err)
 	}
 	for tok := range strings.FieldsSeq(string(data)) {
-		totalCount += 1
+		tok = strings.ToLower(tok)
+		groupInfo.TotalWordsCount += 1
 		bow[tok] += 1
 	}
 }
-func addDirToBowl(dataSetFolder string, bow map[string]int) {
+func addDirToBowl(dataSetFolder string, bow map[string]int, groupInfo *info) {
 	err := filepath.WalkDir(dataSetFolder, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 
 		if !d.IsDir() {
-			addFileToMap(path, bow)
+			addFileToMap(path, bow, groupInfo)
 		}
 		return nil
 	})
