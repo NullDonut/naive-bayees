@@ -1,8 +1,10 @@
 # Naive Bayes Spam Classifier
 
-A lightweight email spam classifier written in Go, using the Multinomial Naive Bayes algorithm.
+A lightweight email spam classifier written in Go, using the [Multinomial Naive Bayes algorithm](https://en.wikipedia.org/wiki/Naive_Bayes_classifier).
 
 It learns from labelled spam and ham emails, builds a probability model, and uses that model to classify new emails.
+
+![](screen.png)
 
 ## Features
 
