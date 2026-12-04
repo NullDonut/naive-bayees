@@ -3,15 +3,15 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
 type info struct {
-	TotalWordsCount  int
-	UniqueWordsCount int
-	FilesCount       int
+	TotalWordsCount int
+	FilesCount      int
 }
 
 func main() {
@@ -20,6 +20,9 @@ func main() {
 
 	hbow := map[string]int{} // Bowl of Soup of Words :0
 	sbow := map[string]int{}
+	allbow := map[string]int{}
+
+	allBowUniqueCount := 0
 
 	hamDataSetFolder := "./enron1/ham/"
 	spamDataSetFolder := "./enron1/spam/"
@@ -27,16 +30,31 @@ func main() {
 	addDirToBowl(hamDataSetFolder, hbow, &hinfo)
 	addDirToBowl(spamDataSetFolder, sbow, &sinfo)
 
-	for range sbow {
-		sinfo.UniqueWordsCount += 1
-	}
-	for range hbow {
-		hinfo.UniqueWordsCount += 1
+	maps.Copy(allbow, hbow)
+	maps.Copy(allbow, sbow)
+
+	for range allbow {
+		allBowUniqueCount += 1
 	}
 
-	fmt.Printf("Spam Count: %v -> \n", sinfo)
-	fmt.Printf("Ham Count: %v -> \n", hinfo)
+	fmt.Printf("Spam Count: %v \n", sinfo)
+	fmt.Printf("Ham Count: %v  \n", hinfo)
 
+	p_spam := float64(sinfo.FilesCount) / float64(sinfo.FilesCount+hinfo.FilesCount)
+	p_ham := float64(hinfo.FilesCount) / float64(sinfo.FilesCount+hinfo.FilesCount)
+
+	fmt.Printf("P_Spam: %v \n", p_spam)
+	fmt.Printf("P_Count: %v  \n", p_ham)
+
+	spamProb := map[string]float64{}
+	hamProb := map[string]float64{}
+
+	for i := range allbow {
+		spam_count := sbow[i] + 1 //Smoothing so add 1 so no divide zero issue
+		spamProb[i] = float64(spam_count) / float64(sinfo.TotalWordsCount+allBowUniqueCount)
+		ham_count := hbow[i] + 1
+		hamProb[i] = float64(ham_count) / float64(hinfo.TotalWordsCount+allBowUniqueCount)
+	}
 }
 
 func addFileToMap(filePath string, bow map[string]int, groupInfo *info) {
