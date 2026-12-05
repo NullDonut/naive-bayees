@@ -3,17 +3,9 @@
 A lightweight email spam classifier written in Go, using the [Multinomial Naive Bayes algorithm](https://en.wikipedia.org/wiki/Naive_Bayes_classifier).
 
 It learns from labelled spam and ham emails, builds a probability model, and uses that model to classify new emails.
+It uses Laplace Smoothing,Log probabilities and words (bowls of words based map).
 
 ![](screen.png)
-
-## Features
-
-- Multinomial Naive Bayes classification
-- Laplace smoothing to handle unseen word probabilities
-- Log probabilities to prevent numerical underflow
-- Word frequency-based classification
-- Model serialization using Go's "encoding/gob"
-- Simple command-line interface
 
 ## Requirements
 
@@ -22,6 +14,8 @@ It learns from labelled spam and ham emails, builds a probability model, and use
 ## Installation
 
 ### Self Build (recommended as it comes with tests and preloaded model data)
+
+Note: In Self build , training model yourself is optional.
 
 Clone the repository:
 
@@ -63,14 +57,6 @@ Pass an email text file using the "-file" flag:
 The classifier compares the calculated spam and ham probabilities and prints the predicted category.
 There are various inpendendent tests present in tests/ folder you can use it verify the model.
 
-### Training Datasets
-
-The project uses the Enron email datasets:
-
-- Enron 1
-- Enron 2
-- Enron 5
-
 ## How It Works
 
 The classifier:
@@ -84,4 +70,5 @@ The classifier:
 
 ## References
 Real World Spam Test: https://github.com/apache/spamassassin/blob/trunk/sample-spam.txt
+
 Enron Tests: https://www2.aueb.gr/users/ion/data/enron-spam/
